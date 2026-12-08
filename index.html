@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Manner — Interactive Book & Site Preview</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for Editorial Elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        moss: {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c7d7c8',
+                            300: '#9fb9a2',
+                            400: '#729676',
+                            500: '#517956',
+                            600: '#3e6043',
+                            700: '#334d37',
+                            800: '#2a3e2e',
+                            900: '#233426',
+                            950: '#121c14',
+                        },
+                        parchment: {
+                            50: '#fcfbf8',
+                            100: '#f7f5ee',
+                            200: '#ede8d8',
+                            300: '#dfd7be',
+                            400: '#cec09c',
+                        },
+                        terracotta: {
+                            500: '#c86d51',
+                            600: '#b3563b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-parchment-50 text-moss-950 font-sans antialiased selection:bg-moss-200 selection:text-moss-950 overflow-x-hidden">
+
+    <!-- Top Reading Progress Bar -->
+    <div id="reading-progress-container" class="fixed top-0 left-0 w-full h-1.5 bg-moss-100 z-50">
+        <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-moss-600 via-emerald-600 to-terracotta-500 w-0 transition-all duration-150"></div>
+    </div>
+
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-40 bg-parchment-50/90 backdrop-blur-md border-b border-moss-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Brand / Title -->
+            <button onclick="navigateTo('overview')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-moss-800 text-parchment-50 flex items-center justify-center shadow-sm group-hover:bg-moss-700 transition-colors">
+                    <i data-lucide="sprout" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-serif font-bold text-lg sm:text-xl tracking-tight text-moss-950 block leading-none">Green Manner</span>
+                    <span class="text-[11px] uppercase tracking-widest text-moss-600 font-medium">45-Chapter Edition</span>
+                </div>
+            </button>
+
+            <!-- Primary Navigation Pills -->
+            <nav class="hidden md:flex items-center bg-moss-100/80 p-1 rounded-full border border-moss-200/60">
+                <button id="nav-overview" onclick="navigateTo('overview')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-moss-950 shadow-sm">
+                    Site Preview
+                </button>
+                <button id="nav-intro" onclick="navigateTo('intro')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium text-moss-700 hover:text-moss-950 transition-all">
+                    Introduction
+                </button>
+                <button id="nav-directory" onclick="navigateTo('directory')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium text-moss-700 hover:text-moss-950 transition-all">
+                    45 Chapters
+                </button>
+                <button id="nav-conclusion" onclick="navigateTo('conclusion')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium text-moss-700 hover:text-moss-950 transition-all">
+                    Conclusion
+                </button>
+            </nav>
+
+            <!-- Quick Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="openReader(currentChapterIndex)" class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-moss-800 hover:bg-moss-900 text-parchment-50 text-xs sm:text-sm font-medium shadow-sm transition-all">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Read Edition</span>
+                    <span class="sm:hidden">Read</span>
+                </button>
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-moss-100 text-moss-900 hover:bg-moss-200 transition-colors" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-parchment-50 border-b border-moss-200 px-4 py-3 space-y-1">
+            <button onclick="navigateTo('overview'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-moss-900 hover:bg-moss-100 flex items-center justify-between">
+                <span>Site Preview & Hero</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-moss-500"></i>
+            </button>
+            <button onclick="navigateTo('intro'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-moss-900 hover:bg-moss-100 flex items-center justify-between">
+                <span>Introduction: The Etiquette of Earth</span>
+                <i data-lucide="feather" class="w-4 h-4 text-moss-500"></i>
+            </button>
+            <button onclick="navigateTo('directory'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-moss-900 hover:bg-moss-100 flex items-center justify-between">
+                <span>All 45 Chapters & Art Gallery</span>
+                <span class="text-xs bg-moss-200 text-moss-900 px-2 py-0.5 rounded-full">45</span>
+            </button>
+            <button onclick="navigateTo('conclusion'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-moss-900 hover:bg-moss-100 flex items-center justify-between">
+                <span>Conclusion: A Living Covenant</span>
+                <i data-lucide="leaf" class="w-4 h-4 text-moss-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <!-- HERO / SITE PREVIEW SECTION -->
+        <section id="section-overview" class="relative rounded-3xl bg-gradient-to-br from-moss-900 via-moss-800 to-moss-950 text-parchment-50 p-6 sm:p-10 lg:p-14 overflow-hidden shadow-xl">
+            <!-- Subtle decorative ambient circles -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-terracotta-500/15 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-medium tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Complete Illustrated Preview • Intro + 45 Chapters + Conclusion
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
+                        Green Manner: <span class="italic font-normal text-emerald-200">Cultivating Grace in a Living World</span>
+                    </h1>
+                    <p class="text-parchment-200/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        An illustrated treatise on ecological etiquette, mindful stewardship, and daily rituals that harmonize human habit with the rhythms of the biosphere. Explore the complete 45-chapter arc, each paired with custom generative botanical artwork.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="openReader(0)" class="px-6 py-3.5 rounded-2xl bg-parchment-50 text-moss-950 font-semibold text-sm hover:bg-white transition-all shadow-md flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-4 h-4 text-moss-700"></i>
+                            Start with Introduction
+                        </button>
+                        <button onclick="navigateTo('directory')" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-parchment-50 font-medium text-sm transition-all flex items-center gap-2">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            Browse All 45 Chapters
+                        </button>
+                    </div>
+
+                    <!-- Edition Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/15 max-w-lg">
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-bold text-white">47</div>
+                            <div class="text-xs text-parchment-300">Illustrated Sections</div>
+                        </div>
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-bold text-emerald-300">9</div>
+                            <div class="text-xs text-parchment-300">Thematic Parts</div>
+                        </div>
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-bold text-parchment-100">45</div>
+                            <div class="text-xs text-parchment-300">Unique Art Plates</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Book Cover / Hero Artwork Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="w-full max-w-sm rounded-2xl bg-parchment-100 p-4 text-moss-950 shadow-2xl border border-white/20 transform lg:rotate-1 hover:rotate-0 transition-transform duration-300">
+                        <div id="hero-cover-art" class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-moss-900 shadow-inner"></div>
+                        <div class="pt-4 pb-1 px-1 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-moss-600 font-semibold">Frontispiece Plate</p>
+                                <h3 class="font-serif font-bold text-lg text-moss-950">The Canopy of Courtesy</h3>
+                            </div>
+                            <button onclick="openReader(0)" class="p-2.5 rounded-xl bg-moss-800 text-parchment-50 hover:bg-moss-700 transition-colors" title="Open Reader">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTRODUCTION & CONCLUSION SHOWCASE CARDS -->
+        <section id="section-bookends" class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <!-- Introduction Card -->
+            <article id="section-intro" class="rounded-3xl bg-white border border-moss-200/80 p-6 sm:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="px-3 py-1 rounded-full bg-moss-100 text-moss-800 text-xs font-semibold uppercase tracking-wider">Opening Prelude</span>
+                        <span class="text-xs text-moss-500 font-medium">Plate 00 • 6 min read</span>
+                    </div>
+                    <div id="intro-card-art" class="w-full h-48 sm:h-56 rounded-2xl overflow-hidden border border-moss-100"></div>
+                    <div class="space-y-2.5">
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-moss-950">Introduction: The Etiquette of Earth</h2>
+                        <p class="text-moss-700 text-sm sm:text-base leading-relaxed">
+                            Manners were never meant to be rigid parlor rules; at their root, manners are the choreography of mutual respect. <em>Green Manner</em> expands that courtesy beyond the dining table to the watershed, the hedgerow, the soil microbiome, and the generations yet to wake beneath our trees.
+                        </p>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-moss-100 flex items-center justify-between">
+                    <span class="text-xs text-moss-500 italic">"To tread lightly is the highest form of grace."</span>
+                    <button onclick="openReader(0)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-moss-800 hover:text-moss-600 transition-colors">
+                        Read Introduction <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Conclusion Card -->
+            <article id="section-conclusion" class="rounded-3xl bg-white border border-moss-200/80 p-6 sm:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-6">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="px-3 py-1 rounded-full bg-terracotta-500/15 text-terracotta-600 text-xs font-semibold uppercase tracking-wider">Closing Synthesis</span>
+                        <span class="text-xs text-moss-500 font-medium">Plate 46 • 7 min read</span>
+                    </div>
+                    <div id="conclusion-card-art" class="w-full h-48 sm:h-56 rounded-2xl overflow-hidden border border-moss-100"></div>
+                    <div class="space-y-2.5">
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-moss-950">Conclusion: A Living Covenant</h2>
+                        <p class="text-moss-700 text-sm sm:text-base leading-relaxed">
+                            After forty-five steps through kitchen, garden, wardrobe, neighborhood, and wild commons, green manner ceases to be a checklist and becomes second nature. Here we gather the threads into a quiet, enduring covenant for civic beauty and planetary reciprocity.
+                        </p>
+                    </div>
+                </div>
+                <div class="pt-4 border-t border-moss-100 flex items-center justify-between">
+                    <span class="text-xs text-moss-500 italic">"Every season invites a gentler reply."</span>
+                    <button onclick="openReader(46)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-600 hover:text-terracotta-500 transition-colors">
+                        Read Conclusion <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!-- 45-CHAPTER DIRECTORY & ART GALLERY -->
+        <section id="section-directory" class="space-y-6">
+            <!-- Section Header & Controls -->
+            <div class="rounded-3xl bg-white border border-moss-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-moss-600">Complete Illustrated Index</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-moss-950 mt-1">All 45 Chapters of Green Manner</h2>
+                        <p class="text-moss-600 text-sm sm:text-base mt-1">Every chapter features a bespoke botanical illustration plate and full preview excerpt.</p>
+                    </div>
+                    <div class="text-sm font-medium text-moss-700 bg-moss-50 px-4 py-2 rounded-xl border border-moss-200/70 self-start md:self-auto">
+                        Showing <span id="visible-count" class="font-bold text-moss-950">45</span> of 45 chapters
+                    </div>
+                </div>
+
+                <!-- Search and Thematic Part Filters -->
+                <div class="flex flex-col lg:flex-row gap-4">
+                    <!-- Search Input -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-moss-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="chapter-search"
+                            placeholder="Search chapter number, title, keyword, or ecological theme..."
+                            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-parchment-50 border border-moss-200 text-sm text-moss-950 placeholder:text-moss-400 focus:outline-none focus:ring-2 focus:ring-moss-600 focus:border-transparent transition-all"
+                        >
+                        <button id="clear-search" onclick="resetFilters()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-moss-400 hover:text-moss-700">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Part Filter Select -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="part-filter" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-parchment-50 border border-moss-200 text-sm font-medium text-moss-900 focus:outline-none focus:ring-2 focus:ring-moss-600">
+                            <option value="all">All 9 Thematic Parts (Ch. 1–45)</option>
+                            <option value="Part I: Awakening & Attention">Part I: Awakening & Attention (Ch. 1–5)</option>
+                            <option value="Part II: The Mindful Hearth">Part II: The Mindful Hearth (Ch. 6–10)</option>
+                            <option value="Part III: Table & Harvest">Part III: Table & Harvest (Ch. 11–15)</option>
+                            <option value="Part IV: Wardrobe & Craft">Part IV: Wardrobe & Craft (Ch. 16–20)</option>
+                            <option value="Part V: Garden & Soil Kinship">Part V: Garden & Soil Kinship (Ch. 21–25)</option>
+                            <option value="Part VI: Water, Air & Energy">Part VI: Water, Air & Energy (Ch. 26–30)</option>
+                            <option value="Part VII: Neighborhood & Commons">Part VII: Neighborhood & Commons (Ch. 31–35)</option>
+                            <option value="Part VIII: Travel & Wild Etiquette">Part VIII: Travel & Wild Etiquette (Ch. 36–40)</option>
+                            <option value="Part IX: Legacy & Seasonal Grace">Part IX: Legacy & Seasonal Grace (Ch. 41–45)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 45-Chapter Grid -->
+            <div id="chapters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated with all 45 chapters + unique SVG artwork -->
+            </div>
+
+            <!-- Empty State when Search yields 0 matches -->
+            <div id="empty-state" class="hidden rounded-3xl bg-white border border-moss-200 p-12 text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-moss-100 text-moss-700 flex items-center justify-center mx-auto">
+                    <i data-lucide="compass" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-moss-950">No matching chapters found</h3>
+                <p class="text-moss-600 text-sm max-w-md mx-auto">Try searching for another botanical motif, room of the house, or reset your filter to view all 45 chapters.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-moss-800 text-parchment-50 text-sm font-medium hover:bg-moss-900 transition-colors">
+                    Show All 45 Chapters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-moss-950 text-parchment-200 border-t border-moss-800 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-moss-800 text-emerald-300 flex items-center justify-center">
+                    <i data-lucide="sprout" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="font-serif font-bold text-lg text-white">Green Manner</p>
+                    <p class="text-xs text-parchment-300">Introduction • 45 Illustrated Chapters • Conclusion</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-parchment-300">
+                <button onclick="openReader(0)" class="hover:text-white transition-colors">Introduction</button>
+                <span>•</span>
+                <button onclick="openReader(1)" class="hover:text-white transition-colors">Chapter 1</button>
+                <span>•</span>
+                <button onclick="openReader(23)" class="hover:text-white transition-colors">Chapter 23</button>
+                <span>•</span>
+                <button onclick="openReader(45)" class="hover:text-white transition-colors">Chapter 45</button>
+                <span>•</span>
+                <button onclick="openReader(46)" class="hover:text-white transition-colors">Conclusion</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FULL-SCREEN / MODAL CHAPTER READER VIEW -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-moss-950/75 backdrop-blur-sm overflow-y-auto">
+        <div class="min-h-screen px-3 sm:px-6 py-4 sm:py-8 flex items-center justify-center">
+            <div class="w-full max-w-4xl rounded-3xl bg-parchment-50 text-moss-950 shadow-2xl border border-moss-200 overflow-hidden flex flex-col">
+                
+                <!-- Reader Top Toolbar -->
+                <div class="px-5 sm:px-8 py-4 bg-white border-b border-moss-200 flex items-center justify-between gap-3 sticky top-0 z-20">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span id="reader-badge" class="px-3 py-1 rounded-full bg-moss-100 text-moss-900 text-xs font-bold uppercase tracking-wider shrink-0">
+                            Introduction
+                        </span>
+                        <span id="reader-part" class="text-xs text-moss-500 truncate hidden sm:inline">
+                            Opening Prelude
+                        </span>
+                    </div>
+
+                    <!-- Quick Jump Dropdown inside Reader -->
+                    <div class="flex items-center gap-2">
+                        <select id="reader-jump-select" onchange="openReader(parseInt(this.value, 10))" class="max-w-[160px] sm:max-w-[230px] px-3 py-1.5 rounded-xl bg-parchment-50 border border-moss-200 text-xs font-medium text-moss-900 focus:outline-none focus:ring-2 focus:ring-moss-600">
+                            <!-- Populated dynamically with Intro, Ch 1-45, Conclusion -->
+                        </select>
+                        <button onclick="closeReader()" class="p-2 rounded-xl bg-moss-100 hover:bg-moss-200 text-moss-900 transition-colors" aria-label="Close Reader">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reader Content Body -->
+                <div class="p-6 sm:p-10 lg:p-12 space-y-8">
+                    <!-- Custom Artwork Plate for the Active Section -->
+                    <div class="rounded-2xl overflow-hidden shadow-md border border-moss-200 bg-moss-900">
+                        <div id="reader-artwork" class="w-full aspect-[16/9] sm:aspect-[21/9]"></div>
+                    </div>
+
+                    <!-- Title & Metadata -->
+                    <div class="space-y-3 border-b border-moss-200 pb-6">
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-moss-600">
+                            <span id="reader-plate-label" class="uppercase tracking-widest">Botanical Plate No. 00</span>
+                            <span>•</span>
+                            <span id="reader-read-time">6 min read</span>
+                            <span>•</span>
+                            <span id="reader-motif" class="text-moss-800 font-semibold">Motif: Morning Dew</span>
+                        </div>
+                        <h2 id="reader-title" class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-moss-950 leading-tight">
+                            Introduction: The Etiquette of Earth
+                        </h2>
+                        <p id="reader-subtitle" class="font-serif italic text-lg sm:text-xl text-moss-700">
+                            On learning to enter the living world as a courteous guest rather than a hurried conqueror.
+                        </p>
+                    </div>
+
+                    <!-- Rich Narrative Body -->
+                    <div id="reader-body" class="space-y-5 text-moss-900 text-base sm:text-lg leading-relaxed font-normal">
+                        <!-- Paragraphs injected here -->
+                    </div>
+
+                    <!-- Green Manner Practice Callout Box -->
+                    <div class="rounded-2xl bg-moss-100/80 border border-moss-200 p-5 sm:p-6 flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-moss-800 text-parchment-50 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-serif font-bold text-base text-moss-950">Daily Green Manner Practice</h4>
+                            <p id="reader-practice" class="text-sm text-moss-800 leading-relaxed">
+                                Pause at your threshold each morning for three breaths before checking any screen, noticing the wind, temperature, and light.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reader Bottom Navigation Bar -->
+                <div class="px-5 sm:px-8 py-4 bg-white border-t border-moss-200 flex items-center justify-between gap-4">
+                    <button id="prev-btn" onclick="stepReader(-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-moss-200 text-sm font-medium text-moss-900 hover:bg-moss-50 disabled:opacity-40 disabled:pointer-events-none transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span id="prev-label">Previous</span>
+                    </button>
+
+                    <span id="reader-counter" class="text-xs font-semibold text-moss-500 tracking-wider uppercase">
+                        0 / 46
+                    </span>
+
+                    <button id="next-btn" onclick="stepReader(1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-moss-800 hover:bg-moss-900 text-parchment-50 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none transition-all">
+                        <span id="next-label">Next</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * COMPLETE BOOK DATA:
+         * Index 0 = Introduction
+         * Index 1..45 = Chapters 1 to 45
+         * Index 46 = Conclusion
+         */
+        const chapterSpecs = [
+            // PART I: Awakening & Attention (1-5)
+            { num: 1, part: "Part I: Awakening & Attention", title: "The Threshold Pause", motif: "Dawn Fern", palette: ["#1b3b2b", "#3d7a5a", "#d9e8d8", "#e8a87c"], style: "fern",
+              subtitle: "Greeting the morning atmosphere before summoning the digital noise.",
+              summary: "Every day begins at a doorway between shelter and sky. Practicing a sixty-second sensory pause restores our ecological orientation before errands begin.",
+              practice: "Step outside or open a window each morning; name three natural sounds and the direction of the breeze before touching your phone." },
+            { num: 2, part: "Part I: Awakening & Attention", title: "Naming Your Neighbors", motif: "Oak & Wren", palette: ["#243e2c", "#597e52", "#f2ead3", "#c86d51"], style: "canopy",
+              subtitle: "Why courtesy begins by learning the names of local trees, birds, and insects.",
+              summary: "We rarely protect what remains anonymous. Learning twenty native species within a five-minute walk transforms an indistinct green blur into a community of acquaintances.",
+              practice: "Identify one unfamiliar street tree, wildflower, or bird this week and greet it by name whenever you pass." },
+            { num: 3, part: "Part I: Awakening & Attention", title: "The Grammar of Seasons", motif: "Equinox Rings", palette: ["#2c3e35", "#6a8d73", "#f4f1de", "#e07a5f"], style: "rings",
+              subtitle: "Aligning personal tempo with solstice, equinox, dormancy, and bloom.",
+              summary: "Modern schedules demand perpetual midsummer output. Green manner honors micro-seasons—allowing autumn to compost old commitments and winter to harbor quiet study.",
+              practice: "Keep a small seasonal phenology note on your calendar marking first frost, budburst, and migrating flocks." },
+            { num: 4, part: "Part I: Awakening & Attention", title: "Soft Footfalls", motif: "Moss & Stone", palette: ["#1f3629", "#4f775d", "#e6ede4", "#b5835a"], style: "hills",
+              subtitle: "Cultivating physical lightness in footsteps, voice, and material footprint.",
+              summary: "Courtesy in shared spaces is audible and tactile. Walking with unhurried poise and lowering ambient clatter creates sanctuary for both humans and urban wildlife.",
+              practice: "Take an unhurried twenty-minute walk without headphones, matching your stride to the quietest rhythm of the park." },
+            { num: 5, part: "Part I: Awakening & Attention", title: "Gratitude Before Grasp", motif: "Ginkgo Leaf", palette: ["#253d2c", "#748e54", "#faf3dd", "#d4a373"], style: "botanical",
+              subtitle: "Acknowledging the watershed, soil, and hands behind every object we pick up.",
+              summary: "Before reaching for a cup, a book, or an apple, a brief moment of recognition dissolves entitlement and awakens stewardship.",
+              practice: "Trace one everyday object on your desk back to its mineral or botanical origin and thank the elements that shaped it." },
+
+            // PART II: The Mindful Hearth (6-10)
+            { num: 6, part: "Part II: The Mindful Hearth", title: "The Breathable Room", motif: "Cross-Breeze", palette: ["#1d3c45", "#4c868e", "#edf6f9", "#e29578"], style: "waves",
+              subtitle: "Honoring natural ventilation, daylight, and toxin-free indoor air.",
+              summary: "A well-mannered home breathes with the weather rather than sealing itself in stale conditioned air. Cross-breezes and houseplants invite living vitality indoors.",
+              practice: "Flush your living space with ten minutes of fresh cross-ventilated air every morning and evening." },
+            { num: 7, part: "Part II: The Mindful Hearth", title: "Shadow & Candlelight", motif: "Dusk Lantern", palette: ["#1b263b", "#415a77", "#f4e8c1", "#e09f3e"], style: "sunburst",
+              subtitle: "Protecting circadian rhythms and nocturnal skies from harsh artificial glare.",
+              summary: "Excessive night lighting disrupts human sleep and confuses migrating birds and moths. Dimming lamps after sunset is an act of hospitality to the night.",
+              practice: "Switch to warm, low-level lamps two hours before sleep and draw curtains or shield outdoor bulbs." },
+            { num: 8, part: "Part II: The Mindful Hearth", title: "The Art of Less Clutter", motif: "Cedar Vessel", palette: ["#332e29", "#6b705c", "#f5ebe0", "#cb997e"], style: "geometric",
+              subtitle: "Curating possessions so every item has room to breathe and be cared for.",
+              summary: "Over-accumulation breeds neglect. Keeping only what is useful, durable, or deeply loved ensures each belonging receives diligent maintenance.",
+              practice: "Select five unused items this week and pass them cleanly to a neighbor, library, or community repair hub." },
+            { num: 9, part: "Part II: The Mindful Hearth", title: "Botanical Scents & Soaps", motif: "Lavender Sprig", palette: ["#2d3142", "#5c6b73", "#f0efeb", "#9d8189"], style: "botanical",
+              subtitle: "Replacing synthetic perfumes with simple soaps, herbs, and beeswax.",
+              summary: "Everything washed down the drain enters a river's bloodstream. Biodegradable, plant-derived cleansers keep waterways clear and indoor air honest.",
+              practice: "Simmer citrus peels, rosemary, or cinnamon in water instead of using aerosol air fresheners." },
+            { num: 10, part: "Part II: The Mindful Hearth", title: "The Quiet Kitchen", motif: "Earthenware", palette: ["#283618", "#606c38", "#fefae0", "#bc6c25"], style: "rings",
+              subtitle: "Designing a workspace where whole ingredients and zero-waste habits flourish.",
+              summary: "When glass jars, sharp knives, and compost crocks are kept within easy reach, cooking from scratch becomes a calm daily pleasure rather than a chore.",
+              practice: "Keep a dedicated countertop ceramic bowl for vegetable trimmings to feed your compost or simmer into stock." },
+
+            // PART III: Table & Harvest (11-15)
+            { num: 11, part: "Part III: Table & Harvest", title: "Eating the Weather", motif: "Heirloom Tomato", palette: ["#2b3a2c", "#588157", "#f8edeb", "#c8553d"], style: "sunburst",
+              subtitle: "Choosing produce ripened by current local sunshine rather than distant freight.",
+              summary: "Seasonal eating connects our palate directly to regional farms. Asparagus in spring, berries in summer, squash in autumn—each carries peak flavor and minimal transit.",
+              practice: "Build tonight's meal around three ingredients harvested within a hundred miles of your kitchen." },
+            { num: 12, part: "Part III: Table & Harvest", title: "Root-to-Stem Courtesy", motif: "Fennel Frond", palette: ["#1e352f", "#4c7c64", "#f3f7f0", "#d4a373"], style: "fern",
+              subtitle: "Honoring beet greens, broccoli stalks, and citrus rinds as culinary treasures.",
+              summary: "Discarding edible leaves and stems wastes half the sunlight a plant gathered. Thoughtful cooks transform every part into pesto, broth, or quick pickles.",
+              practice: "Save herb stems, onion skins, and carrot tops in a freezer bag to brew rich golden vegetable stock." },
+            { num: 13, part: "Part III: Table & Harvest", title: "The Sacred Leftover", motif: "Terracotta Bowl", palette: ["#3a2d28", "#6d5952", "#f6f1eb", "#c86d51"], style: "geometric",
+              subtitle: "Reimagining yesterday's harvest into today's centerpiece with respect.",
+              summary: "In gracious households, leftovers are never treated as second-rate burdens; they are folded into frittatas, grain bowls, and savory tarts.",
+              practice: "Dedicate one evening each week to a creative 'Harvest Remix' dinner using every jar and container in the fridge." },
+            { num: 14, part: "Part III: Table & Harvest", title: "Water on the Table", motif: "Spring Ripple", palette: ["#16324f", "#3e7cb1", "#eef4ed", "#81a4cd"], style: "waves",
+              subtitle: "Serving filtered tap water in glass carafes instead of single-use plastic.",
+              summary: "Offering cool water in a clear glass pitcher infused with mint or cucumber elevates hospitality while eliminating disposable bottle waste.",
+              practice: "Carry a durable glass or steel bottle whenever traveling and keep a chilled carafe on your dining table." },
+            { num: 15, part: "Part III: Table & Harvest", title: "The Farmers' Market Handshake", motif: "Woven Basket", palette: ["#263c29", "#5c804d", "#f9f6ee", "#d98a4e"], style: "canopy",
+              subtitle: "Supporting regenerative growers and bringing your own baskets and jars.",
+              summary: "Direct conversation with the person who tended the soil builds resilient local food webs and eliminates layers of disposable packaging.",
+              practice: "Bring cloth totes and reusable berry punnets on your next market visit." },
+
+            // PART IV: Wardrobe & Craft (16-20)
+            { num: 16, part: "Part IV: Wardrobe & Craft", title: "Fibers of the Field", motif: "Flax & Linen", palette: ["#2c3639", "#5c6e68", "#f4f1ea", "#b89f7d"], style: "botanical",
+              subtitle: "Choosing linen, organic cotton, hemp, and ethical wool that return safely to soil.",
+              summary: "Every wash of synthetic fleece sheds microplastics into rivers. Natural bast and animal fibers breathe gracefully on the skin and biodegrade cleanly.",
+              practice: "Check garment labels before buying and favor single-origin natural fibers that age with dignity." },
+            { num: 17, part: "Part IV: Wardrobe & Craft", title: "The Dignity of Mending", motif: "Sashiko Stitch", palette: ["#1d2d44", "#3e5c76", "#f0ebd8", "#c86d51"], style: "geometric",
+              subtitle: "Visible darning and sashiko stitching as badges of devotion rather than poverty.",
+              summary: "A neatly darned wool sweater or patched denim knee tells a story of loyalty. Mending transforms consumers back into capable makers.",
+              practice: "Learn a basic running stitch or darning weave and repair one worn garment this month." },
+            { num: 18, part: "Part IV: Wardrobe & Craft", title: "Cold Wash & Line Dry", motif: "Wind & Linen", palette: ["#23424a", "#5b8e9b", "#f4f9f9", "#e6b89c"], style: "waves",
+              subtitle: "Letting solar radiation and fresh breeze launder fabrics gently.",
+              summary: "Clothes dryers consume immense energy and wear down fibers into lint. Hanging laundry in sun and wind naturally sanitizes linen and imparts crisp fragrance.",
+              practice: "Wash garments in cold water and air-dry shirts and sheets on a drying rack or outdoor line." },
+            { num: 19, part: "Part IV: Wardrobe & Craft", title: "The Capsule of Longevity", motif: "Cedar Hanger", palette: ["#2d332b", "#64725e", "#f7f4ec", "#a47148"], style: "rings",
+              subtitle: "Building a timeless wardrobe tailored for decades rather than micro-trends.",
+              summary: "True elegance never chases fast fashion's weekly churn. A cohesive palette of well-constructed staples simplifies mornings and spares landfills.",
+              practice: "Pause for thirty days before any non-essential clothing purchase to test whether the need endures." },
+            { num: 20, part: "Part IV: Wardrobe & Craft", title: "Sharing the Finery", motif: "Silk Ribbon", palette: ["#332938", "#6d597a", "#f8f4f9", "#e56b6f"], style: "sunburst",
+              subtitle: "Borrowing, swapping, and passing ceremonial attire among friends.",
+              summary: "Formal wear worn once or twice belongs in a shared circle of abundance. Hosting seasonal clothing swaps turns wardrobe renewal into community celebration.",
+              practice: "Organize an afternoon garment and book swap with friends or neighbors." },
+
+            // PART V: Garden & Soil Kinship (21-25)
+            { num: 21, part: "Part V: Garden & Soil Kinship", title: "The Soil is Alive", motif: "Mycelium Web", palette: ["#241e19", "#5c4d3c", "#f3ede4", "#7a9e67"], style: "rings",
+              subtitle: "Tending the subterranean universe of fungi, earthworms, and microbes.",
+              summary: "A teaspoon of healthy garden soil holds more living organisms than there are people on Earth. Feeding soil with compost rather than synthetic salts builds lasting fertility.",
+              practice: "Top-dress your potted plants or garden beds with finished leaf mold or vermicompost." },
+            { num: 22, part: "Part V: Garden & Soil Kinship", title: "Leaving the Leaves", motif: "Autumn Maple", palette: ["#3b2314", "#8c4a27", "#faf0e6", "#d9822b"], style: "botanical",
+              subtitle: "Why autumn leaf litter is winter shelter for luna moths, fireflies, and bees.",
+              summary: "Raking and bagging every fallen leaf strips the earth of its winter blanket and discards overwintering pollinators. Leave gentle leaf drifts beneath shrubs and trees.",
+              practice: "Mulch garden borders with fallen autumn leaves instead of hauling them to the curb." },
+            { num: 23, part: "Part V: Garden & Soil Kinship", title: "Pollinator Hospitality", motif: "Wild Bee & Coneflower", palette: ["#263b29", "#527954", "#fdf8e7", "#e07a5f"], style: "sunburst",
+              subtitle: "Planting native blooms from early spring willow to late autumn aster.",
+              summary: "A well-mannered yard offers nectar, pollen, and shallow drinking stones for native solitary bees, butterflies, and hummingbirds.",
+              practice: "Plant at least three native perennial species that bloom across different seasons, even in a balcony planter." },
+            { num: 24, part: "Part V: Garden & Soil Kinship", title: "The Compost Alchemy", motif: "Humus Spiral", palette: ["#232b1e", "#4d633e", "#f2f4ec", "#b07d4f"], style: "fern",
+              subtitle: "Turning kitchen scraps and dry browns into sweet, dark garden gold.",
+              summary: "Composting closes the oldest circle on Earth: decay becoming nourishment. Mastering the balance of carbon browns and nitrogen greens eliminates odor and enriches soil.",
+              practice: "Balance every bucket of kitchen greens with two buckets of shredded dry leaves or cardboard." },
+            { num: 25, part: "Part V: Garden & Soil Kinship", title: "Seed Saving & Kinship", motif: "Heirloom Pod", palette: ["#253a2e", "#5a8268", "#f6f5ee", "#c99649"], style: "canopy",
+              subtitle: "Harvesting, drying, and gifting seeds adapted to your local microclimate.",
+              summary: "Seeds carry ancestral memory of drought, frost, and sun. Saving seeds from your hardiest plants and sharing them in labeled envelopes spreads resilience.",
+              practice: "Save seeds from a favorite marigold, tomato, or bean plant this season and gift packets to friends." },
+
+            // PART VI: Water, Air & Energy (26-30)
+            { num: 26, part: "Part VI: Water, Air & Energy", title: "Rainwater Reverence", motif: "Cistern Drop", palette: ["#19323c", "#427aa1", "#ebf2fa", "#679436"], style: "waves",
+              subtitle: "Slowing, spreading, and sinking roof runoff into thirsty garden beds.",
+              summary: "Stormwater becomes pollution only when rushed across pavement into drains. Rain barrels, swales, and permeable paths turn downpours into groundwater recharge.",
+              practice: "Direct a downspout into a rain barrel or mulched rain garden basin." },
+            { num: 27, part: "Part VI: Water, Air & Energy", title: "Phantom Watts", motif: "Solar Arc", palette: ["#222831", "#4f6d7a", "#f4f6f6", "#e09f3e"], style: "sunburst",
+              subtitle: "Unplugging idle electronics and honoring the quiet power of standby switches.",
+              summary: "Dozens of glowing standby LEDs quietly sip electricity around the clock. Power strips with master switches restore intentionality to energy use.",
+              practice: "Group desk and media chargers onto a single switched power strip and flip it off at night." },
+            { num: 28, part: "Part VI: Water, Air & Energy", title: "Thermal Dress", motif: "Woolen Throw", palette: ["#2e2925", "#6c584c", "#f5ebe0", "#a98467"], style: "geometric",
+              subtitle: "Adjusting sweaters and shutters before nudging the thermostat.",
+              summary: "Dressing for the season indoors—wearing wool socks in winter and drawing sun-shades in summer—reduces fossil fuel demand while deepening bodily comfort.",
+              practice: "Lower the winter thermostat by two degrees and keep cozy throws within reach on reading chairs." },
+            { num: 29, part: "Part VI: Water, Air & Energy", title: "Clean Digital Footprints", motif: "Cloud & Fern", palette: ["#1f363d", "#40798c", "#f0f7f4", "#70a9a1"], style: "fern",
+              subtitle: "Tidying cloud storage, unsubscribing from clutter, and extending device lifespans.",
+              summary: "Every redundant cloud backup and streaming autoplay runs on physical data centers cooled by water and power. Digital minimalism is ecological courtesy.",
+              practice: "Delete duplicate cloud files, unsubscribe from ten unread newsletters, and use devices until genuine obsolescence." },
+            { num: 30, part: "Part VI: Water, Air & Energy", title: "The Watershed Pledge", motif: "River Bend", palette: ["#183a37", "#437c78", "#eef5f4", "#c4a35a"], style: "waves",
+              subtitle: "Knowing where your tap water rises and where your greywater flows.",
+              summary: "Every street belongs to a watershed. Tracing your local creek or aquifer transforms every storm drain into a direct portal to rivers and oceans.",
+              practice: "Look up the name of your home watershed and walk along its nearest stream or wetland." },
+
+            // PART VII: Neighborhood & Commons (31-35)
+            { num: 31, part: "Part VII: Neighborhood & Commons", title: "The Tool Library", motif: "Crossed Trowels", palette: ["#2b332a", "#5f715d", "#f5f3eb", "#c86d51"], style: "geometric",
+              subtitle: "Why ten households need one shared extension ladder, not ten rusting in garages.",
+              summary: "Community tool libraries and informal neighbor lending build trust while dramatically cutting manufacturing demand and garage clutter.",
+              practice: "Create a simple shared inventory list of tools, camping gear, or baking pans you are happy to lend neighbors." },
+            { num: 32, part: "Part VII: Neighborhood & Commons", title: "Sidewalk Orchards", motif: "Fig & Trellis", palette: ["#233d27", "#537d56", "#f7f5eb", "#d49a58"], style: "canopy",
+              subtitle: "Planting herbs, berries, and shade trees along public verges for passersby.",
+              summary: "Generous front gardens blur the boundary between private property and civic feast. Rosemary by the gate or figs overhanging a lane delight every walker.",
+              practice: "Plant culinary herbs or sunflowers near your front path with a small sign inviting neighbors to snip a sprig." },
+            { num: 33, part: "Part VII: Neighborhood & Commons", title: "The Repair Café", motif: "Solder & Thread", palette: ["#283038", "#576878", "#f3f4f6", "#d97742"], style: "rings",
+              subtitle: "Gathering over tea to fix toasters, bicycles, and torn hems together.",
+              summary: "Nothing counters throwaway despair faster than watching a neighbor revive a broken lamp. Repair gatherings pass practical wisdom across generations.",
+              practice: "Attend or host a casual weekend mending and tinkering afternoon with coffee and simple tools." },
+            { num: 34, part: "Part VII: Neighborhood & Commons", title: "Quiet Streets & Bicycles", motif: "Spoke & Elm", palette: ["#1f3a2e", "#4c8066", "#f2f7f3", "#e09f3e"], style: "hills",
+              subtitle: "Choosing human-powered errands that turn commutes into neighborhood greetings.",
+              summary: "Inside a sealed automobile, neighbors are obstacles; on foot or bicycle, they become faces we wave to. Short car-free trips purify local air and knit social fabric.",
+              practice: "Replace all solo car errands under two miles this week with walking, cycling, or transit." },
+            { num: 35, part: "Part VII: Neighborhood & Commons", title: "The Little Free Seed & Book Box", motif: "Timber Kiosk", palette: ["#332920", "#6b5744", "#f8f4ec", "#6d8c54"], style: "botanical",
+              subtitle: "Curating neighborhood gift economies on street corners.",
+              summary: "A weatherproof wooden box filled with field guides, novels, and seasonal seed packets turns an ordinary sidewalk into a spontaneous salon.",
+              practice: "Place a well-loved nature book or spare packet of seeds into a neighborhood exchange box." },
+
+            // PART VIII: Travel & Wild Etiquette (36-40)
+            { num: 36, part: "Part VIII: Travel & Wild Etiquette", title: "The Trailside Bow", motif: "Pine & Ridge", palette: ["#1d3528", "#48755c", "#eff5f0", "#b5835a"], style: "hills",
+              subtitle: "Yielding right-of-way, staying on durable tread, and leaving rocks unturned.",
+              summary: "Stepping off muddy trails widens erosion scars, and stacking river stones disrupts salamander nurseries. Wild etiquette means leaving no trace of our vanity.",
+              practice: "Stay strictly on established paths and carry out every crumb and fruit peel." },
+            { num: 37, part: "Part VIII: Travel & Wild Etiquette", title: "Slow Journeys", motif: "Rail & Valley", palette: ["#223843", "#52798a", "#f4f6f7", "#d89a6c"], style: "hills",
+              subtitle: "Rediscovering trains, ferries, and regional wanderings over frantic flight-hopping.",
+              summary: "Travel gains depth when we witness the gradual transition of watersheds, crops, and architecture outside a train window rather than teleporting across continents.",
+              practice: "Plan your next weekend getaway within a three-hour train or bus ride from home." },
+            { num: 38, part: "Part VIII: Travel & Wild Etiquette", title: "Wildlife Distance", motif: "Heron & Reed", palette: ["#1b3b36", "#4c857b", "#eef6f4", "#c98b5b"], style: "waves",
+              subtitle: "Observing birds and mammals through binoculars without interrupting their foraging.",
+              summary: "Flushing a resting shorebird or feeding wild mammals costs them vital winter energy. True admiration keeps a respectful buffer so wild lives continue undisturbed.",
+              practice: "Follow the 'thumb rule': if your outstretched thumb cannot cover the wild animal, step quietly back." },
+            { num: 39, part: "Part VIII: Travel & Wild Etiquette", title: "Zero-Waste Picnics", motif: "Linen Napkin", palette: ["#2a3d28", "#65885c", "#faf7ef", "#d47a55"], style: "canopy",
+              subtitle: "Packing real cutlery, cloth napkins, and enamel plates for outdoor feasts.",
+              summary: "Eating under trees deserves better than crinkling plastic forks. A dedicated picnic basket with lightweight steel plates makes outdoor dining effortless and zero-waste.",
+              practice: "Keep a pre-packed cloth bundle with two sets of utensils and napkins ready for spontaneous park lunches." },
+            { num: 40, part: "Part VIII: Travel & Wild Etiquette", title: "Stewardship Souvenirs", motif: "Sketchbook & Leaf", palette: ["#2f2c28", "#6e685f", "#f7f5f0", "#769467"], style: "botanical",
+              subtitle: "Collecting sketches, field notes, and shoreline litter instead of shells or wildflowers.",
+              summary: "When millions take one shell or blossom, beaches and meadows grow barren. Bringing home a watercolor sketch and a pocketful of collected litter leaves places richer.",
+              practice: "Carry a small fold-up bag on beach or forest walks to collect any stray plastic you encounter." },
+
+            // PART IX: Legacy & Seasonal Grace (41-45)
+            { num: 41, part: "Part IX: Legacy & Seasonal Grace", title: "Gift-Giving Without Waste", motif: "Furoshiki Cloth", palette: ["#36262e", "#7a5466", "#f9f3f5", "#c88a55"], style: "geometric",
+              subtitle: "Wrapping presents in reusable cloth and gifting experiences, trees, or homemade preserves.",
+              summary: "Celebrations shine brightest when gifts carry personal warmth rather than landfill packaging. Homemade jam, concert tickets, or a planted sapling linger in memory.",
+              practice: "Wrap your next gift in a reusable square scarf (furoshiki) tied with twine and a sprig of rosemary." },
+            { num: 42, part: "Part IX: Legacy & Seasonal Grace", title: "Intergenerational Earth Lore", motif: "Acorn & Sapling", palette: ["#213825", "#517a55", "#f5f6ee", "#c28d4e"], style: "canopy",
+              subtitle: "Teaching children to plant seeds, read clouds, and comfort injured creatures.",
+              summary: "Children are born naturalists until hurried indoors. Inviting young hands into gardening, cooking, and stargazing passes on lifelong ecological fluency.",
+              practice: "Show a child how to plant a bean seed in a jar or spot a constellation from the backyard." },
+            { num: 43, part: "Part IX: Legacy & Seasonal Grace", title: "Civic Voice & Gentle Advocacy", motif: "Town Square Oak", palette: ["#233342", "#4e6e8a", "#f2f5f8", "#698f5c"], style: "rings",
+              subtitle: "Speaking up with poise at council meetings for bike lanes, parks, and clean water.",
+              summary: "Private virtue reaches full flower when paired with civic participation. Polite, well-informed letters and attendance at local hearings shape healthier towns.",
+              practice: "Write a brief, appreciative note to a local representative supporting urban tree canopy or public transit." },
+            { num: 44, part: "Part IX: Legacy & Seasonal Grace", title: "Sabbath for the Earth", motif: "Still Horizon", palette: ["#1f2f33", "#4e6e75", "#f3f6f6", "#c49a6c"], style: "waves",
+              subtitle: "Practicing one weekly day of zero shopping, zero engines, and unhurried rest.",
+              summary: "Even the land requires fallow intervals. Setting aside one day each week free from commerce and combustion restores perspective and deep joy.",
+              practice: "Choose one day this week to buy nothing, drive nowhere, and spend the afternoon outdoors or reading." },
+            { num: 45, part: "Part IX: Legacy & Seasonal Grace", title: "Planting Trees Whose Shade We Won't Sit Under", motif: "Ancient Cedar", palette: ["#183324", "#3f6e52", "#f2f6ef", "#d4a373"], style: "canopy",
+              subtitle: "The ultimate gesture of green manner: unconditional generosity to future centuries.",
+              summary: "Every mature oak or cedar shading our parks was planted by someone who never lived to see its full crown. Planting for the unborn is the crown of human courtesy.",
+              practice: "Support or participate in a local native tree-planting project dedicated to future generations." }
+        ];
+
+        // Build full 47-item book array: Intro (0) + 45 Chapters (1..45) + Conclusion (46)
+        const bookSections = [
+            {
+                index: 0,
+                badge: "Introduction",
+                part: "Opening Prelude",
+                plateLabel: "Botanical Plate No. 00",
+                readTime: "6 min read",
+                motif: "Morning Dew & Canopy",
+                title: "Introduction: The Etiquette of Earth",
+                subtitle: "On learning to enter the living world as a courteous guest rather than a hurried conqueror.",
+                palette: ["#163325", "#3b7355", "#f3f7f0", "#d49b63"],
+                style: "canopy",
+                paragraphs: [
+                    "For centuries, books of manners taught us how to hold a teacup, how to welcome a stranger at the threshold, and how to speak without injuring the dignity of another. Yet in perfecting the etiquette of the drawing room, we often forgot the manners owed to the vast household that shelters us all: the watershed, the topsoil, the pollinating wind, and the creatures sharing our latitude.",
+                    "Green Manner is born from a simple conviction: sustainability succeeds not through guilt or grim austerity, but through grace. When ecological care is practiced as a form of courtesy—an attentive, joyful respect for living systems—it ceases to feel like deprivation and becomes an art of living well.",
+                    "Across the forty-five short chapters that follow, we walk room by room and season by season through daily life. From the way we open a window at dawn and brew our morning tea, to how we mend a wool coat, tend autumn leaves, borrow tools from a neighbor, and walk a mountain ridge, each chapter offers a small, dignified gesture of reciprocity."
+                ],
+                practice: "Step outside at dawn or dusk today for three unhurried breaths, silently greeting the sky, soil, and trees of your neighborhood as fellow citizens."
+            },
+            ...chapterSpecs.map(ch => ({
+                index: ch.num,
+                badge: `Chapter ${ch.num}`,
+                part: ch.part,
+                plateLabel: `Botanical Plate No. ${String(ch.num).padStart(2, '0')}`,
+                readTime: "5 min read",
+                motif: ch.motif,
+                title: `Chapter ${ch.num}: ${ch.title}`,
+                subtitle: ch.subtitle,
+                palette: ch.palette,
+                style: ch.style,
+                summary: ch.summary,
+                paragraphs: [
+                    ch.summary,
+                    `In the rhythm of ${ch.part.split(': ')[1].toLowerCase()}, "${ch.title}" invites us to notice how seemingly modest habits ripple outward across ecosystems. Good manners have always been about awareness—sensing how our presence affects the room we enter. When we bring that same poise to ${ch.motif.toLowerCase()} and the materials passing through our hands, ordinary routines turn into quiet acts of restoration.`,
+                    `Consider how different a household feels when this principle takes root: less rush, less disposable clutter, deeper sensory pleasure, and a tangible bond with the living landscape just beyond the doorstep. Green manner asks not for overnight perfection, but for steady, affectionate attention.`
+                ],
+                practice: ch.practice
+            })),
+            {
+                index: 46,
+                badge: "Conclusion",
+                part: "Closing Synthesis",
+                plateLabel: "Botanical Plate No. 46",
+                readTime: "7 min read",
+                motif: "Evergreen Horizon",
+                title: "Conclusion: A Living Covenant",
+                subtitle: "Carrying forty-five quiet courtesies forward into a thriving civic and ecological future.",
+                palette: ["#1a3628", "#487a5e", "#f7f5ee", "#c86d51"],
+                style: "sunburst",
+                paragraphs: [
+                    "We began at the threshold of morning with a single breath, and we arrive here at the close of forty-five chapters having walked through kitchen, wardrobe, garden, watershed, and commons. Along the way, a quiet truth emerges: every ecological crisis is, at its heart, a crisis of relationship—and every relationship can be healed through attentive courtesy.",
+                    "You do not need to adopt all forty-five practices tomorrow morning. Choose two or three that feel like natural hospitality to you—perhaps saving vegetable trimmings for broth, leaving autumn leaves beneath the hedge, or walking to the corner market with a woven basket. Once those become second nature, another gentle habit will naturally invite itself in.",
+                    "May your table be seasonal, your footsteps light, your tools shared, and your windows open to the song of returning birds. The Earth has hosted humanity with boundless generosity for millennia; green manner is simply our grateful reply."
+                ],
+                practice: "Choose three chapters from this volume to anchor your household rhythm for the coming season, and share one favorite insight with a friend."
+            }
+        ];
+
+        /**
+         * GENERATIVE BOTANICAL SVG ART ENGINE
+         * Produces a unique, high-resolution, layered botanical illustration for every single chapter (0..46).
+         */
+        function generateChapterArtSVG(section, compact = false) {
+            const seed = section.index + 1;
+            const [bgDark, midTone, lightTint, accent] = section.palette;
+            const uid = `art-${section.index}-${compact ? 'c' : 'f'}`;
+
+            // Deterministic pseudo-random helper based on chapter index
+            const rand = (n) => {
+                const x = Math.sin(seed * 9301 + n * 49297) * 233280;
+                return x - Math.floor(x);
+            };
+
+            let motifShapes = '';
+
+            if (section.style === 'fern') {
+                // Algorithmic Botanical Fern Frond
+                let fronds = '';
+                for (let i = -5; i <= 5; i++) {
+                    const y = 175 - Math.abs(i) * 18;
+                    const xOffset = i * 24;
+                    const angle = i * 11;
+                    fronds += `<ellipse cx="${200 + xOffset}" cy="${y}" rx="12" ry="42" transform="rotate(${angle} ${200 + xOffset} ${y})" fill="${lightTint}" fill-opacity="0.82"/>`;
+                    fronds += `<ellipse cx="${200 + xOffset}" cy="${y}" rx="5" ry="30" transform="rotate(${angle} ${200 + xOffset} ${y})" fill="${midTone}" fill-opacity="0.55"/>`;
+                }
+                motifShapes = `
+                    <circle cx="200" cy="115" r="78" fill="${accent}" fill-opacity="0.22"/>
+                    <path d="M200 225 Q195 140 200 45" stroke="${lightTint}" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    ${fronds}
+                `;
+            } else if (section.style === 'canopy') {
+                // Layered Forest Canopy & Sunbeams
+                let leaves = '';
+                for (let i = 0; i < 14; i++) {
+                    const cx = 75 + rand(i) * 250;
+                    const cy = 55 + rand(i + 20) * 110;
+                    const r = 24 + rand(i + 40) * 34;
+                    const fill = i % 3 === 0 ? accent : (i % 2 === 0 ? lightTint : midTone);
+                    leaves += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="0.72"/>`;
+                }
+                motifShapes = `
+                    <circle cx="285" cy="68" r="36" fill="${accent}" fill-opacity="0.65"/>
+                    ${leaves}
+                    <path d="M188 230 L195 120 L205 120 L212 230 Z" fill="${bgDark}"/>
+                    <path d="M198 155 L155 110 M202 140 L248 98" stroke="${bgDark}" stroke-width="6" stroke-linecap="round"/>
+                `;
+            } else if (section.style === 'waves') {
+                // Watershed Ripples & Raindrops
+                motifShapes = `
+                    <circle cx="200" cy="82" r="46" fill="${accent}" fill-opacity="0.25"/>
+                    <path d="M200 42 C200 42 226 78 226 95 A26 26 0 1 1 174 95 C174 78 200 42 200 42 Z" fill="${lightTint}" fill-opacity="0.9"/>
+                    <path d="M0 155 Q100 130 200 155 T400 155 L400 230 L0 230 Z" fill="${midTone}" fill-opacity="0.8"/>
+                    <path d="M0 178 Q100 155 200 178 T400 178 L400 230 L0 230 Z" fill="${lightTint}" fill-opacity="0.45"/>
+                    <path d="M0 202 Q100 185 200 202 T400 202 L400 230 L0 230 Z" fill="${bgDark}" fill-opacity="0.75"/>
+                `;
+            } else if (section.style === 'sunburst') {
+                // Radiant Solstice Bloom & Petals
+                let petals = '';
+                const count = 12;
+                for (let i = 0; i < count; i++) {
+                    const deg = (360 / count) * i + (seed * 7);
+                    petals += `<ellipse cx="200" cy="64" rx="14" ry="44" transform="rotate(${deg} 200 115)" fill="${i % 2 === 0 ? lightTint : accent}" fill-opacity="0.78"/>`;
+                }
+                motifShapes = `
+                    <circle cx="200" cy="115" r="88" fill="${lightTint}" fill-opacity="0.12"/>
+                    ${petals}
+                    <circle cx="200" cy="115" r="26" fill="${bgDark}"/>
+                    <circle cx="200" cy="115" r="14" fill="${accent}"/>
+                `;
+            } else if (section.style === 'rings') {
+                // Tree Growth Rings & Organic Spirals
+                motifShapes = `
+                    <circle cx="200" cy="115" r="92" fill="none" stroke="${lightTint}" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+                    <circle cx="200" cy="115" r="72" fill="none" stroke="${accent}" stroke-width="5" stroke-opacity="0.65"/>
+                    <circle cx="200" cy="115" r="52" fill="none" stroke="${lightTint}" stroke-width="3" stroke-opacity="0.8"/>
+                    <circle cx="200" cy="115" r="32" fill="${midTone}" fill-opacity="0.85"/>
+                    <circle cx="200" cy="115" r="14" fill="${accent}"/>
+                    <path d="M200 23 L200 207 M108 115 L292 115" stroke="${lightTint}" stroke-width="1" stroke-opacity="0.25"/>
+                `;
+            } else if (section.style === 'hills') {
+                // Rolling Ridges & Trail Contour
+                motifShapes = `
+                    <circle cx="115" cy="64" r="30" fill="${accent}" fill-opacity="0.75"/>
+                    <path d="M0 165 Q95 95 210 155 T400 130 L400 230 L0 230 Z" fill="${midTone}" fill-opacity="0.85"/>
+                    <path d="M0 185 Q140 120 270 175 T400 160 L400 230 L0 230 Z" fill="${lightTint}" fill-opacity="0.5"/>
+                    <path d="M165 230 Q195 180 182 148 Q175 130 205 118" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5"/>
+                `;
+            } else if (section.style === 'geometric') {
+                // Woven Craft / Sashiko / Architectural Harmony
+                motifShapes = `
+                    <rect x="122" y="37" width="156" height="156" rx="28" fill="none" stroke="${lightTint}" stroke-width="2.5" stroke-opacity="0.55"/>
+                    <rect x="145" y="60" width="110" height="110" rx="20" transform="rotate(45 200 115)" fill="${midTone}" fill-opacity="0.75" stroke="${accent}" stroke-width="3"/>
+                    <circle cx="200" cy="115" r="34" fill="${lightTint}" fill-opacity="0.9"/>
+                    <circle cx="200" cy="115" r="14" fill="${bgDark}"/>
+                `;
+            } else {
+                // Classic Botanical Leaf & Stem Plate
+                motifShapes = `
+                    <circle cx="200" cy="115" r="82" fill="${lightTint}" fill-opacity="0.14"/>
+                    <path d="M200 205 C140 165 130 95 200 40 C270 95 260 165 200 205 Z" fill="${lightTint}" fill-opacity="0.88"/>
+                    <path d="M200 205 C165 165 160 105 200 40" fill="none" stroke="${bgDark}" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M200 155 L172 132 M200 125 L230 100 M200 95 L176 74" stroke="${bgDark}" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="268" cy="68" r="18" fill="${accent}" fill-opacity="0.85"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" aria-label="${section.title} illustration">
+                    <defs>
+                        <linearGradient id="${uid}-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${bgDark}"/>
+                            <stop offset="100%" stop-color="${midTone}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="230" fill="url(#${uid}-bg)"/>
+                    <!-- Subtle botanical grid frame -->
+                    <rect x="12" y="12" width="376" height="206" rx="14" fill="none" stroke="${lightTint}" stroke-opacity="0.22" stroke-width="1"/>
+                    ${motifShapes}
+                    <!-- Plate Stamp Badge -->
+                    <g transform="translate(24, 24)">
+                        <rect x="0" y="0" width="84" height="24" rx="12" fill="${bgDark}" fill-opacity="0.72" stroke="${lightTint}" stroke-opacity="0.3"/>
+                        <text x="42" y="15.5" text-anchor="middle" fill="${lightTint}" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2">
+                            ${section.index === 0 ? 'INTRO' : (section.index === 46 ? 'END' : 'CH. ' + String(section.index).padStart(2, '0'))}
+                        </text>
+                    </g>
+                </svg>
+            `;
+        }
+
+        // State management
+        let currentChapterIndex = 0;
+
+        // Render Static Featured Plates (Hero, Intro, Conclusion)
+        function renderFeaturedPlates() {
+            document.getElementById('hero-cover-art').innerHTML = generateChapterArtSVG(bookSections[0]);
+            document.getElementById('intro-card-art').innerHTML = generateChapterArtSVG(bookSections[0]);
+            document.getElementById('conclusion-card-art').innerHTML = generateChapterArtSVG(bookSections[46]);
+        }
+
+        // Render the 45-Chapter Gallery Grid
+        function renderChaptersGrid(filterText = '', partFilter = 'all') {
+            const grid = document.getElementById('chapters-grid');
+            const emptyState = document.getElementById('empty-state');
+            const visibleCountEl = document.getElementById('visible-count');
+            const query = filterText.trim().toLowerCase();
+
+            // Chapters 1 through 45
+            const chaptersOnly = bookSections.slice(1, 46);
+
+            const filtered = chaptersOnly.filter(ch => {
+                const matchesPart = partFilter === 'all' || ch.part === partFilter;
+                const matchesQuery = !query ||
+                    ch.title.toLowerCase().includes(query) ||
+                    ch.subtitle.toLowerCase().includes(query) ||
+                    ch.motif.toLowerCase().includes(query) ||
+                    ch.part.toLowerCase().includes(query) ||
+                    String(ch.index) === query;
+                return matchesPart && matchesQuery;
+            });
+
+            visibleCountEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(ch => `
+                <article
+                    onclick="openReader(${ch.index})"
+                    class="group cursor-pointer rounded-3xl bg-white border border-moss-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+                >
+                    <div>
+                        <!-- Bespoke Chapter Illustration -->
+                        <div class="relative w-full aspect-[16/9] overflow-hidden bg-moss-900">
+                            ${generateChapterArtSVG(ch, true)}
+                            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-moss-950/75 backdrop-blur-sm text-parchment-50 text-[11px] font-medium">
+                                ${ch.motif}
+                            </div>
+                        </div>
+
+                        <!-- Chapter Text Content -->
+                        <div class="p-5 sm:p-6 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-moss-600">
+                                <span class="truncate">${ch.part.split(': ')[1]}</span>
+                                <span class="shrink-0 text-moss-400">Plate ${String(ch.index).padStart(2, '0')}</span>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-moss-950 group-hover:text-moss-700 transition-colors leading-snug">
+                                ${ch.title}
+                            </h3>
+                            <p class="text-sm text-moss-600 line-clamp-3 leading-relaxed">
+                                ${ch.summary}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="px-5 sm:px-6 py-3.5 bg-parchment-50/70 border-t border-moss-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-moss-500">${ch.readTime}</span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-moss-800 group-hover:translate-x-0.5 transition-transform">
+                            Read Chapter <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Populate Reader Quick-Jump Dropdown
+        function populateReaderDropdown() {
+            const select = document.getElementById('reader-jump-select');
+            select.innerHTML = bookSections.map(sec => `
+                <option value="${sec.index}">${sec.title}</option>
+            `).join('');
+        }
+
+        // Open Reader Modal for Intro (0), Chapters (1..45), or Conclusion (46)
+        function openReader(index) {
+            currentChapterIndex = Math.max(0, Math.min(46, index));
+            const sec = bookSections[currentChapterIndex];
+
+            document.getElementById('reader-badge').textContent = sec.badge;
+            document.getElementById('reader-part').textContent = sec.part;
+            document.getElementById('reader-plate-label').textContent = sec.plateLabel;
+            document.getElementById('reader-read-time').textContent = sec.readTime;
+            document.getElementById('reader-motif').textContent = `Motif: ${sec.motif}`;
+            document.getElementById('reader-title').textContent = sec.title;
+            document.getElementById('reader-subtitle').textContent = sec.subtitle;
+            document.getElementById('reader-practice').textContent = sec.practice;
+            document.getElementById('reader-artwork').innerHTML = generateChapterArtSVG(sec, false);
+            document.getElementById('reader-jump-select').value = String(sec.index);
+
+            document.getElementById('reader-body').innerHTML = sec.paragraphs
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            // Update Prev/Next controls
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const prevLabel = document.getElementById('prev-label');
+            const nextLabel = document.getElementById('next-label');
+
+            prevBtn.disabled = currentChapterIndex === 0;
+            nextBtn.disabled = currentChapterIndex === 46;
+
+            prevLabel.textContent = currentChapterIndex > 0
+                ? bookSections[currentChapterIndex - 1].badge
+                : 'Start';
+            nextLabel.textContent = currentChapterIndex < 46
+                ? bookSections[currentChapterIndex + 1].badge
+                : 'End';
+
+            document.getElementById('reader-counter').textContent =
+                currentChapterIndex === 0 ? 'Intro • 0 of 45' :
+                currentChapterIndex === 46 ? 'Conclusion • 46' :
+                `Chapter ${currentChapterIndex} of 45`;
+
+            const modal = document.getElementById('reader-modal');
+            modal.classList.remove('hidden');
+            modal.scrollTop = 0;
+            document.body.classList.add('overflow-hidden');
+            lucide.createIcons();
+        }
+
+        function closeReader() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function stepReader(delta) {
+            openReader(currentChapterIndex + delta);
+        }
+
+        // Smooth section navigation & pill highlighting
+        function navigateTo(target) {
+            const map = {
+                overview: 'section-overview',
+                intro: 'section-intro',
+                directory: 'section-directory',
+                conclusion: 'section-conclusion'
+            };
+            const el = document.getElementById(map[target]);
+            if (el) {
+                const y = el.getBoundingClientRect().top + window.scrollY - 88;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-moss-950', 'shadow-sm');
+                btn.classList.add('text-moss-700');
+            });
+            const activePill = document.getElementById(`nav-${target}`);
+            if (activePill) {
+                activePill.classList.add('bg-white', 'text-moss-950', 'shadow-sm');
+                activePill.classList.remove('text-moss-700');
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function resetFilters() {
+            const searchInput = document.getElementById('chapter-search');
+            const partSelect = document.getElementById('part-filter');
+            searchInput.value = '';
+            partSelect.value = 'all';
+            document.getElementById('clear-search').classList.add('hidden');
+            renderChaptersGrid('', 'all');
+        }
+
+        // Event Listeners
+        document.getElementById('chapter-search').addEventListener('input', (e) => {
+            const val = e.target.value;
+            const clearBtn = document.getElementById('clear-search');
+            clearBtn.classList.toggle('hidden', val.length === 0);
+            renderChaptersGrid(val, document.getElementById('part-filter').value);
+        });
+
+        document.getElementById('part-filter').addEventListener('change', (e) => {
+            renderChaptersGrid(document.getElementById('chapter-search').value, e.target.value);
+        });
+
+        // Keyboard support for Reader Modal (Escape, Left/Right arrows)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('reader-modal');
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeReader();
+            if (e.key === 'ArrowLeft' && currentChapterIndex > 0) stepReader(-1);
+            if (e.key === 'ArrowRight' && currentChapterIndex < 46) stepReader(1);
+        });
+
+        // Close modal when clicking backdrop outside dialog
+        document.getElementById('reader-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'reader-modal') closeReader();
+        });
+
+        // Scroll progress indicator
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            document.getElementById('reading-progress-bar').style.width = `${pct}%`;
+        });
+
+        // Initialize application
+        window.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedPlates();
+            renderChaptersGrid();
+            populateReaderDropdown();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
